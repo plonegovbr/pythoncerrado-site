@@ -146,9 +146,12 @@ API_PATH := http://127.0.0.1:55001/plone
 acceptance-frontend-dev-start: ## Start acceptance frontend in development mode
 	RAZZLE_DEV_PROXY_API_PATH=$(ACCEPTANCE_PROXY_TO) pnpm start
 
+# With CI set, Razzle treats build warnings as errors, and the stylesheet of
+# react-advanced-cropper (from volto-image-editor) has no source map, which
+# resolve-url-loader reports as a warning. The image build does not set CI.
 .PHONY: acceptance-frontend-prod-start
 acceptance-frontend-prod-start: ## Start acceptance frontend in production mode
-	pnpm build && RAZZLE_DEV_PROXY_API_PATH=$(ACCEPTANCE_PROXY_TO) pnpm start:prod
+	CI=false pnpm build && RAZZLE_DEV_PROXY_API_PATH=$(ACCEPTANCE_PROXY_TO) pnpm start:prod
 
 .PHONY: acceptance-backend-start
 acceptance-backend-start: ## Start backend acceptance server
