@@ -30,7 +30,7 @@ module.exports = {
           ['@plone/registry', `${coreLocation}/packages/registry/src`],
           [
             'volto-pythoncerrado-site',
-            './packages/volto-pythoncerrado-site/src',
+            '../packages/volto-pythoncerrado-site/src',
           ],
           ...addonAliases,
         ],

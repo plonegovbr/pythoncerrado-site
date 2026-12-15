@@ -6,6 +6,8 @@ on:
       - "backend/**"
       - "devops/**"
       - "frontend/**"
+      - "packages/**"
+      - "repoplone.mk"
       - ".github/workflows/*.yml"
       - "*.md"
       - "*.toml"
@@ -31,6 +33,15 @@ jobs:
     permissions:
       contents: read
       packages: write
+  acceptance:
+    uses: ./.github/workflows/acceptance.yml
+    needs:
+        - config
+    with:
+        node-version: ${{ needs.config.outputs.node-version }}
+        python-version: ${{ needs.config.outputs.python-version }}
+    if: ${{ needs.config.outputs.acceptance == 'true' }}
+
   frontend:
     uses: ./.github/workflows/frontend.yml
     needs:
@@ -49,15 +60,19 @@ jobs:
 
   # Deploys to production only what this push built: the paths filter in
   # config skips the unchanged side, whose sha- image tag does not exist.
+  # A failed (not a skipped) acceptance run holds the deploy back.
   deploy:
     uses: ./.github/workflows/deploy.yml
     needs:
       - config
       - backend
       - frontend
+      - acceptance
     if: |
       always() &&
       github.ref == 'refs/heads/main' &&
+      needs.acceptance.result != 'failure' &&
+      needs.acceptance.result != 'cancelled' &&
       (needs.backend.result == 'success' || needs.frontend.result == 'success')
     with:
       backend-image: ${{ needs.config.outputs.image-name-prefix }}-backend
@@ -78,6 +93,7 @@ jobs:
       - config
       - backend
       - frontend
+      - acceptance
       - deploy
     steps:
       - name: Write report
@@ -88,4 +104,5 @@ jobs:
           echo '| config | ${{ needs.config.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| backend | ${{ needs.backend.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| frontend | ${{ needs.frontend.result }} |' >> $GITHUB_STEP_SUMMARY
+          echo '| acceptance | ${{ needs.acceptance.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| deploy | ${{ needs.deploy.result }} |' >> $GITHUB_STEP_SUMMARY

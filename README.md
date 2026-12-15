@@ -80,12 +80,19 @@ Use `make stack-status` para ver os serviços, `make stack-stop` para pará-los 
 
 ## Estrutura do projeto 🏗️
 
-Este monorepo tem as seguintes partes:
+Este monorepo segue o layout do [repoplone](https://github.com/plone/repoplone) 2.x: os pacotes ficam em `packages/`, separados dos apps que os desenvolvem e constroem as imagens.
 
-- **[backend](./backend/)**: instalação do Plone (com uv, sem buildout) e o pacote de política `pythoncerrado.site`, que configura o site, registra os temas da edição 2026 e traz o conteúdo de exemplo.
-- **[frontend](./frontend/)**: o add-on Volto `volto-pythoncerrado-site`, que reúne o tema e os add-ons do site.
+- **[packages/pythoncerrado.site](./packages/pythoncerrado.site/)**: o pacote de política do Plone, que configura o site, registra os temas da edição 2026 e traz o conteúdo de exemplo, com seus testes.
+- **[packages/volto-pythoncerrado-site](./packages/volto-pythoncerrado-site/)**: o add-on Volto, que reúne o tema e os add-ons do site.
+- **[backend](./backend/)**: o projeto backend, que instala o `pythoncerrado.site` com uv (sem buildout). Guarda o lock file, as constraints do Plone, o `Dockerfile` e a configuração da instância local. O ambiente virtual fica em `.venv`, na raiz do repositório.
+- **[frontend](./frontend/)**: o app Volto, que instala o `volto-pythoncerrado-site`. Guarda o workspace do pnpm, o lockfile, o `Dockerfile` e os testes de aceitação com Playwright.
 - **[devops](./devops/)**: a stack Docker de produção (`devops/stacks/pythoncerrado.org.yml`) e instruções para pipelines no GitLab.
 - **[docs](./docs/)**: os logos da edição 2026 nas três variações de tema (Vereda, Terra vermelha e Ipê), em versões para fundo claro e escuro.
+
+O `repository.toml`, na raiz, descreve os apps e os pacotes.
+Os Makefiles e os workflows leem dele as versões, os caminhos e os nomes das imagens.
+As imagens são construídas a partir da raiz do repositório (`docker build . -f backend/Dockerfile`), para copiar os pacotes de `packages/`.
+Cada pacote tem seu próprio changelog e suas news (`news/`), e o `repoplone` monta o changelog do repositório a partir deles.
 
 ### Add-ons principais
 
@@ -108,7 +115,7 @@ make check
 
 | Parte | Ferramenta | Função | Configuração |
 | --- | --- | --- | --- |
-| backend | Ruff | Formatação e lint de Python, ordenação de imports | [`backend/pyproject.toml`](./backend/pyproject.toml) |
+| backend | Ruff | Formatação e lint de Python, ordenação de imports | [`backend/pyproject.toml`](./backend/pyproject.toml), [`packages/pythoncerrado.site/pyproject.toml`](./packages/pythoncerrado.site/pyproject.toml) |
 | backend | `zpretty` | Formatação de XML e ZCML | -- |
 | backend | Pyroma | Metadados do pacote Python | -- |
 | backend | check-python-versions | Versões de Python declaradas | -- |
@@ -122,7 +129,9 @@ make check
 make test
 ```
 
-Executa os testes do backend (pytest) e do frontend (Vitest). Use `make backend-test` ou `make frontend-test` para rodar só uma das partes.
+Executa os testes do backend (pytest, do pacote e do projeto) e do frontend (Vitest). Use `make backend-test` ou `make frontend-test` para rodar só uma das partes.
+
+Os testes de aceitação usam o Playwright e ficam em `frontend/acceptance`; veja o [README do frontend](./frontend/README.md#testes-de-aceitação-playwright).
 
 ## Internacionalização 🌐
 
