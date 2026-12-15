@@ -1,5 +1,10 @@
+spec_version = "2"
+
 [repository]
 name = "pythoncerrado-site"
+description = "Site da Python Cerrado, o encontro da comunidade Python do Centro-Oeste do Brasil."
+issues_url = "https://github.com/plonegovbr/pythoncerrado-site/issues"
+keywords = ["Plone", "Volto", "Python", "Python Cerrado", "comunidade"]
 changelog = "CHANGELOG.md"
 version = "version.txt"
 version_format = "calver"
@@ -10,23 +15,48 @@ compose = ["docker-compose.yml"]
 section = "Project"
 settings = "towncrier.toml"
 
-[backend.package]
-name = "pythoncerrado.site"
+# The apps that develop the packages and build the images
+[[app]]
+name = "backend"
+type = "python-plone"
 path = "backend"
-code_path = "src/pythoncerrado/site"
-changelog = "backend/CHANGELOG.md"
-towncrier_settings = "backend/pyproject.toml"
 base_package = "Products.CMFPlone"
-publish = false
+changelog_package = "pythoncerrado.site"
 
-[frontend.package]
-name = "volto-pythoncerrado-site"
-path = "frontend/packages/volto-pythoncerrado-site"
-code_path = "src"
-changelog = "frontend/packages/volto-pythoncerrado-site/CHANGELOG.md"
-towncrier_settings = "frontend/packages/volto-pythoncerrado-site/towncrier.toml"
+[[app]]
+name = "frontend"
+type = "node-volto"
+path = "frontend"
 base_package = "@plone/volto"
-publish = false
+changelog_package = "volto-pythoncerrado-site"
+
+# The packages, each in packages/, and the apps that install them
+[[package]]
+type = "python-plone"
+name = "pythoncerrado.site"
+path = "packages/pythoncerrado.site"
+code_path = "src/pythoncerrado/site"
+changelog = "packages/pythoncerrado.site/CHANGELOG.md"
+# Keep the headings of the repository changelog
+towncrier.section = "Backend"
+towncrier.settings = "packages/pythoncerrado.site/pyproject.toml"
+apps = ["backend"]
+
+[package.publishing]
+mode = "none"
+
+[[package]]
+type = "node-volto"
+name = "volto-pythoncerrado-site"
+path = "packages/volto-pythoncerrado-site"
+code_path = "src"
+changelog = "packages/volto-pythoncerrado-site/CHANGELOG.md"
+towncrier.section = "Frontend"
+towncrier.settings = "packages/volto-pythoncerrado-site/towncrier.toml"
+apps = ["frontend"]
+
+[package.publishing]
+mode = "none"
 
 [cookieplone]
 template = "project"
